@@ -55,10 +55,69 @@ Moving into Blazor, I wanted to explore whether there may be an easier, even out
     }
 ```
 
-With this, the `GameSystemEditor` loses almost all logic. It also extracts a generic `EditToolBar` so we can add that toolbar, with other instances of the edit model, to other editors.
+With this, the `GameSystemEditor` loses almost all logic. It also extracts a generic `EditToolBar` so we can add that toolbar, with other instances of the edit model, to other editors. On `GameSystemEditor`, I can add my custom toolbar like so:
+
+```
+ <EditToolbar TEntity="BlazorFormSample.Shared.GameSystem" EditModel ="editModel"></EditToolbar>
+```
+
+And then there is really no code in the `EditToolBar` itself, just the markup laying out the buttons. If you look at it, the `@onclick` for each button is calling the proper method on the `EditModel` and then the buttons are hidden or disabled through `ReadOnly` and other properties on the model. None of these are wired up in any way to `GameSystemEditor` and in fact could be placed n a wholly different component as long as they're using the same instance of `EditModel` as `GameSystemEditor` and they'd still talk nice.
+
+```
+@typeparam TEntity 
+<div class="btn-toolbar" role="toolbar">
+    <button class="btn btn-primary" @onclick="EditModel.StartEdit" aria-label="Start Editing" hidden="@(!EditModel.ReadOnly)" disabled="@(!EditModel.ReadOnly)" tabindex="0">
+        <span class="oi oi-pencil"></span>
+        <span>Edit</span>
+    </button>
+    <button class="btn btn-primary mr-1" @onclick="EditModel.SaveAsync" aria-label="Save" hidden="@(EditModel.ReadOnly || !EditModel.HasChanges)" disabled="@(!EditModel.HasChanges)" tabindex="0">
+        <span class="oi oi-check"></span>
+        <span>Save</span>
+    </button>
+    <button class="btn btn-secondary" @onclick="EditModel.CancelAsync" aria-label="Cancel" hidden="@(EditModel.ReadOnly)" disabled="@(EditModel.ReadOnly)" tabindex="0">
+        <span class="oi oi-ban"></span>
+        <span>Cancel</span>
+    </button>
+    <div class="btn-group ml-4" role="group">
+        <button class="btn btn-outline-danger" @onclick="EditModel.Delete" aria-label="Delete" hidden="@EditModel.HideDelete" disabled="@EditModel.HideDelete" tabindex="0">
+            <span class="oi oi-trash"></span>
+            <span>Delete</span>
+        </button>
+    </div>
+    <div class="btn-group ml-4" role="group">
+        <button class="btn btn-danger" @onclick="EditModel.CancelDelete" aria-label="Cancel Delete" hidden="@EditModel.HideConfirmDelete" disabled="@EditModel.HideConfirmDelete" tabindex="0">
+            <span class="oi oi-bell"></span>
+            <span>Cancel Delete</span>
+            <span class="oi oi-ban"></span>
+        </button>
+        <button class="btn btn-outline-danger" @onclick="EditModel.DeleteConfirmedAsync" aria-label="Confirm Delete" hidden="@EditModel.HideConfirmDelete" disabled="@EditModel.HideConfirmDelete" tabindex="0">
+            <span class="oi oi-trash"></span>
+            <span>Yes, Delete</span>
+            <span class="oi oi-trash"></span>
+        </button>
+    </div>
+</div>
+
+@code {
+
+}
+```
+
+The gotcha is that because this uses a generic typeparam that needs a constraint on it, a partial class is needed. The markup file is `EditToolbar.razor` so the partial class needs to be called `EditToolbar.razor.cs`
+
+```
+    // partial is needed to add generic constraints.
+    // https://github.com/dotnet/aspnetcore/issues/8433
+    public partial class EditToolbar<TEntity> where TEntity: class,IEntity
+    {
+        [Parameter]
+        public IEditModel<TEntity> EditModel { get; set; }
+    }
+}
+```
 
 What isn't built in yet is the handling of collections within the Game System Model. That's still on the `GameSystemEditor` component, but I'm planning on experimenting with [`ObservableCollection`]( https://docs.microsoft.com/en-us/dotnet/api/system.collections.objectmodel.observablecollection-1?view=netcore-3.1) and maybe a little reflection to wire that up. I am not going to be surprised if there is a better/easier way. For now, the `GameSystemEditor` is simply notifying the editmodel/context via this kind of code: `editModel.EditContext.NotifyFieldChanged(new FieldIdentifier(editModel.Model, "Roles"));`. That then raises up the change as if the change was coming through the `EditForm` itself. Again, I'm still working on it.
 
-One thing I found is that when the `EditModel` is a property of the current component, the notification of ReadOnly wasn't working. I plan on continuing to work on this and make it more elegant. It's because the page doesn't realize there was a change, so a call to `InvokeAsync(StateHasChanged);` when ReadOnly changes solves this.
+One thing I found is that when the `EditModel` is a property of the current component, the notification of ReadOnly wasn't working. I plan on continuing to work on this and make it more elegant. It's because the page doesn't realize there was a change, so a call to `InvokeAsync(StateHasChanged);` when ReadOnly changes solves this. Also, a factory or injection needs to be used. And tests need to be added. This is prototyping/exploring in the pattern, so I want to keep it simple!
 
 -- Jim Leonardo, 2020 09 23
