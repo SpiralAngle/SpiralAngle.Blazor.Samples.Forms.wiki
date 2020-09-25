@@ -110,4 +110,4 @@ I'm still refining as we grow (and will always), but the main point is that if I
 
 This feels a lot more organized to me. Nothing is ever perfect, but I'm spending less time sifting and usually only need to have a couple of folders open, not every folder in the whole solution. Also, while it can't be absolutely sure that you're not overly-coupling components or such, it does help remind you when you're about to couple to another namespace (files in another folder). Avoiding that coupling can really help streamline when you organize into microservices or do some other form of reorganization at the component level at some point. This is also how many JavaScript frameworks recommend organizing, so I'm not doing anything new, just sharing what I think works better for many projects. 
 
--- Jim Leonardo
+-- Jim Leonardo 2020 09 24
