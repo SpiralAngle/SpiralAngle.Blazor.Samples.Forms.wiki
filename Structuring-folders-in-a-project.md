@@ -89,7 +89,7 @@ Even outside of ASP.NET we often see structures like the one below all jumbled t
 
 Regardless of kind off project, this kind of folder structure continues to propagate the notion that type of object should govern what folder it is in.
 
-What's an alternative? Organize by collaboration, not type. You will see this is starting to be built out in the blazor client.
+What's an alternative? Organize by collaboration, not type. You will see this is starting to be built out in the [Blazor](https://github.com/SpiralAngle/SpiralAngle.Blazor.Samples.Forms/tree/master/BlazorFormSample/Client) client.
 
 ~~~ pseudo
     - BlazorFormSample.Client
